@@ -22,7 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AutoServicePro.Application\AutoServicePro.Application.csproj" />
-    <ProjectReference Include="..\AutoServicepro.Domain\AutoServicePro.Domain.csproj" />
+    <ProjectReference Include="..\AutoServicePro.Domain\AutoServicePro.Domain.csproj" />
   </ItemGroup>
 
 </Project>

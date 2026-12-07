@@ -3,5 +3,5 @@
   <Project Path="AutoServicePro.Application/AutoServicePro.Application.csproj" />
   <Project Path="AutoServicePro.Domain/AutoServicePro.Domain.csproj" />
   <Project Path="AutoServicePro.Infrastructure/AutoServicePro.Infrastructure.csproj" />
-  <Project Path="AutoServicePro.UnitTestes/AutoServicePro.UnitTestes.csproj" />
+  <Project Path="AutoServicePro.UnitTests/AutoServicePro.UnitTests.csproj" />
 </Solution>

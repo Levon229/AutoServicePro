@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using AutoServicePro.Application.DTOs;
 using AutoServicePro.Application.Exceptions;
 using AutoServicePro.Application.Interfaces;
@@ -10,29 +9,16 @@ public sealed class SparePartService(IRepository<SparePart> sparePartRepo) : ISp
 {
     public async Task<SparePartResponseDto> CreateSparePartAsync(CreateSparePartDto dto)
     {
-        ArgumentNullException.ThrowIfNull(dto);
+        DtoValidator.Validate(dto);
 
-        if (string.IsNullOrWhiteSpace(dto.Name) || string.IsNullOrWhiteSpace(dto.PartNumber))
-            throw new ValidationException("Spare part name and part number are required.");
-
-        if (dto.Name.Length > 120 || dto.PartNumber.Length > 80)
-            throw new ValidationException("Spare part name or part number exceeds the allowed length.");
-
-        if (dto.UnitPrice < 0 || dto.UnitPrice > 999999999m || dto.StockQuantity < 0)
-            throw new ValidationException("Price or stock quantity is outside the supported range.");
-
-        var normalizedPartNumber = dto.PartNumber.Trim().ToUpperInvariant();
-        var existingParts = await sparePartRepo.GetAllAsync();
-        if (existingParts.Any(part =>
-                string.Equals(part.PartNumber.Trim(), normalizedPartNumber, StringComparison.OrdinalIgnoreCase)))
-        {
+        var partNumber = dto.PartNumber.Trim().ToUpperInvariant();
+        if (await sparePartRepo.ExistsAsync(part => part.PartNumber == partNumber))
             throw new ConflictException("A spare part with this part number already exists.");
-        }
 
         var sparePart = new SparePart
         {
             Name = dto.Name.Trim(),
-            PartNumber = normalizedPartNumber,
+            PartNumber = partNumber,
             UnitPrice = dto.UnitPrice,
             StockQuantity = dto.StockQuantity
         };
@@ -57,10 +43,6 @@ public sealed class SparePartService(IRepository<SparePart> sparePartRepo) : ISp
         return parts.Select(ToResponse);
     }
 
-    private static SparePartResponseDto ToResponse(SparePart part) => new(
-        part.Id,
-        part.Name,
-        part.PartNumber,
-        part.UnitPrice,
-        part.StockQuantity);
+    private static SparePartResponseDto ToResponse(SparePart part) =>
+        new(part.Id, part.Name, part.PartNumber, part.UnitPrice, part.StockQuantity);
 }

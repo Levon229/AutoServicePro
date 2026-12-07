@@ -12,25 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
-
-        // 
-        modelBuilder.Entity<Vehicle>()
-            .Property(vehicle => vehicle.OwnerName)
-            .HasColumnName("OwnerName");
-
-        modelBuilder.Entity<Vehicle>()
-            .Property(vehicle => vehicle.OwnerPhone)
-            .HasColumnName("OwnerPhone");
-
-        modelBuilder.Entity<WorkOrderPart>()
-            .HasOne(workOrderPart => workOrderPart.WorkOrder)
-            .WithMany(workOrder => workOrder.UsedParts)
-            .HasForeignKey(workOrderPart => workOrderPart.WorkOrderId);
-
-        modelBuilder.Entity<WorkOrderPart>()
-            .HasOne(workOrderPart => workOrderPart.SparePart)
-            .WithMany()
-            .HasForeignKey(workOrderPart => workOrderPart.SparePartId);
+        modelBuilder.Entity<Vehicle>().HasIndex(vehicle => vehicle.LicensePlate).IsUnique();
+        modelBuilder.Entity<Vehicle>().HasIndex(vehicle => vehicle.VIN).IsUnique();
+        modelBuilder.Entity<SparePart>().HasIndex(part => part.PartNumber).IsUnique();
     }
 }

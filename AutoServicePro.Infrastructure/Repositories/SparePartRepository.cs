@@ -5,25 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoServicePro.Infrastructure.Repositories;
 
-public sealed class SparePartRepository : Repository<SparePart>, ISparePartRepository
+public sealed class SparePartRepository(AppDbContext context)
+    : Repository<SparePart>(context), ISparePartRepository
 {
-    private readonly AppDbContext _context;
-
-    public SparePartRepository(AppDbContext context) : base(context)
-    {
-        _context = context;
-    }
-
-    public Task<SparePart?> GetForWorkOrderAsync(int id)
-    {
-        return _context.SpareParts
-            .AsNoTracking()
-            .SingleOrDefaultAsync(part => part.Id == id);
-    }
-
+    // One UPDATE with a stock check, so two orders can't take the same last item.
     public async Task<bool> TryDecrementStockAsync(int id, int quantity)
     {
-        var affectedRows = await _context.SpareParts
+        var affectedRows = await Context.SpareParts
             .Where(part => part.Id == id && part.StockQuantity >= quantity)
             .ExecuteUpdateAsync(updates => updates.SetProperty(
                 part => part.StockQuantity,

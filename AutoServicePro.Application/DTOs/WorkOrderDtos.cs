@@ -3,14 +3,14 @@ using System.ComponentModel.DataAnnotations;
 namespace AutoServicePro.Application.DTOs;
 
 public record WorkOrderPartRequestDto(
-    [property: Range(1, int.MaxValue)] int SparePartId,
-    [property: Range(1, int.MaxValue)] int Quantity);
+    [Range(1, int.MaxValue)] int SparePartId,
+    [Range(1, int.MaxValue)] int Quantity);
 
 public record CreateWorkOrderDto(
-    [property: Range(1, int.MaxValue)] int VehicleId,
-    [property: Required, StringLength(1000)] string IssueDescription,
-    [property: Range(typeof(decimal), "0", "999999999")] decimal LaborCost,
-    [property: Required] List<WorkOrderPartRequestDto> PartsToUse);
+    [Range(1, int.MaxValue)] int VehicleId,
+    [Required, StringLength(1000)] string IssueDescription,
+    [Range(typeof(decimal), "0", "999999999")] decimal LaborCost,
+    [Required] List<WorkOrderPartRequestDto> PartsToUse);
 
 public record WorkOrderResponseDto(
     int Id,
@@ -20,4 +20,8 @@ public record WorkOrderResponseDto(
     decimal LaborCost,
     decimal TotalCost,
     string Status,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    DateTime? CompletedAt,
+    List<WorkOrderPartResponseDto> Parts);
+
+public record WorkOrderPartResponseDto(int SparePartId, int Quantity, decimal UnitPrice);

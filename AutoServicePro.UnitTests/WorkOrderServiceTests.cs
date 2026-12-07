@@ -46,7 +46,7 @@ public class WorkOrderServiceTests
         WorkOrder? addedOrder = null;
 
         _vehicleRepo.Setup(repo => repo.GetByIdAsync(vehicle.Id)).ReturnsAsync(vehicle);
-        _sparePartRepo.Setup(repo => repo.GetForWorkOrderAsync(part.Id)).ReturnsAsync(part);
+        _sparePartRepo.Setup(repo => repo.GetByIdAsync(part.Id)).ReturnsAsync(part);
         _sparePartRepo.Setup(repo => repo.TryDecrementStockAsync(part.Id, 5)).ReturnsAsync(true);
         _workOrderRepo.Setup(repo => repo.AddAsync(It.IsAny<WorkOrder>()))
             .Callback<WorkOrder>(order => addedOrder = order)
@@ -78,7 +78,7 @@ public class WorkOrderServiceTests
         var part = new SparePart { Id = 7, Name = "Oil filter", UnitPrice = 12.5m, StockQuantity = 1 };
 
         _vehicleRepo.Setup(repo => repo.GetByIdAsync(vehicle.Id)).ReturnsAsync(vehicle);
-        _sparePartRepo.Setup(repo => repo.GetForWorkOrderAsync(part.Id)).ReturnsAsync(part);
+        _sparePartRepo.Setup(repo => repo.GetByIdAsync(part.Id)).ReturnsAsync(part);
 
         Func<Task> act = () => _service.CreateWorkOrderAsync(new CreateWorkOrderDto(
             vehicle.Id,
@@ -98,7 +98,7 @@ public class WorkOrderServiceTests
         var part = new SparePart { Id = 7, Name = "Oil filter", UnitPrice = 12.5m, StockQuantity = 8 };
 
         _vehicleRepo.Setup(repo => repo.GetByIdAsync(vehicle.Id)).ReturnsAsync(vehicle);
-        _sparePartRepo.Setup(repo => repo.GetForWorkOrderAsync(part.Id)).ReturnsAsync(part);
+        _sparePartRepo.Setup(repo => repo.GetByIdAsync(part.Id)).ReturnsAsync(part);
         _sparePartRepo.Setup(repo => repo.TryDecrementStockAsync(part.Id, 2)).ReturnsAsync(false);
 
         Func<Task> act = () => _service.CreateWorkOrderAsync(new CreateWorkOrderDto(

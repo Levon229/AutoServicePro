@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using AutoServicePro.Application.DTOs;
 using AutoServicePro.Application.Exceptions;
 using AutoServicePro.Application.Interfaces;
@@ -14,7 +15,7 @@ public class CatalogServiceTests
     public async Task CreateVehicle_ShouldNormalizeIdentifiers()
     {
         var repository = new Mock<IRepository<Vehicle>>();
-        repository.Setup(repo => repo.GetAllAsync()).ReturnsAsync(Array.Empty<Vehicle>());
+        repository.Setup(repo => repo.ExistsAsync(It.IsAny<Expression<Func<Vehicle, bool>>>())).ReturnsAsync(false);
         repository.Setup(repo => repo.AddAsync(It.IsAny<Vehicle>())).Returns(Task.CompletedTask);
         repository.Setup(repo => repo.SaveChangesAsync()).Returns(Task.CompletedTask);
         var service = new VehicleService(repository.Object);
@@ -41,10 +42,9 @@ public class CatalogServiceTests
     public async Task CreateVehicle_ShouldRejectDuplicateIdentifiers()
     {
         var repository = new Mock<IRepository<Vehicle>>();
-        repository.Setup(repo => repo.GetAllAsync()).ReturnsAsync(new[]
-        {
-            new Vehicle { LicensePlate = "ABC123", VIN = "VIN-001" }
-        });
+        var existing = new[] { new Vehicle { LicensePlate = "ABC123", VIN = "VIN-001" } };
+        repository.Setup(repo => repo.ExistsAsync(It.IsAny<Expression<Func<Vehicle, bool>>>()))
+            .Returns((Expression<Func<Vehicle, bool>> filter) => Task.FromResult(existing.Any(filter.Compile())));
         var service = new VehicleService(repository.Object);
 
         Func<Task> act = () => service.CreateVehicleAsync(new CreateVehicleDto(
@@ -71,10 +71,9 @@ public class CatalogServiceTests
     public async Task CreateSparePart_ShouldRejectDuplicatePartNumber()
     {
         var repository = new Mock<IRepository<SparePart>>();
-        repository.Setup(repo => repo.GetAllAsync()).ReturnsAsync(new[]
-        {
-            new SparePart { Name = "Oil", PartNumber = "OIL-1" }
-        });
+        var existing = new[] { new SparePart { Name = "Oil", PartNumber = "OIL-1" } };
+        repository.Setup(repo => repo.ExistsAsync(It.IsAny<Expression<Func<SparePart, bool>>>()))
+            .Returns((Expression<Func<SparePart, bool>> filter) => Task.FromResult(existing.Any(filter.Compile())));
         var service = new SparePartService(repository.Object);
 
         Func<Task> act = () => service.CreateSparePartAsync(

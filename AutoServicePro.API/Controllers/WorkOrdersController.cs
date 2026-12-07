@@ -1,4 +1,4 @@
-﻿using AutoServicePro.Application.DTOs;
+using AutoServicePro.Application.DTOs;
 using AutoServicePro.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,40 +6,30 @@ namespace AutoServicePro.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class WorkOrdersController : ControllerBase
+public sealed class WorkOrdersController(IWorkOrderService workOrderService) : ControllerBase
 {
-    private readonly IWorkOrderService _workOrderService;
-
-    public WorkOrdersController(IWorkOrderService workOrderService)
-    {
-        _workOrderService = workOrderService;
-    }
-
     [HttpPost]
     public async Task<ActionResult<WorkOrderResponseDto>> Create([FromBody] CreateWorkOrderDto dto)
     {
-        var result = await _workOrderService.CreateWorkOrderAsync(dto);
+        var result = await workOrderService.CreateWorkOrderAsync(dto);
         return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
-    }
-
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<WorkOrderResponseDto>> GetById(int id)
-    {
-        var result = await _workOrderService.GetWorkOrderByIdAsync(id);
-        return Ok(result);
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<WorkOrderResponseDto>>> GetAll()
     {
-        var results = await _workOrderService.GetAllWorkOrdersAsync();
-        return Ok(results);
+        return Ok(await workOrderService.GetAllWorkOrdersAsync());
     }
 
-    [HttpPatch("{id}/complete")]
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<WorkOrderResponseDto>> GetById(int id)
+    {
+        return Ok(await workOrderService.GetWorkOrderByIdAsync(id));
+    }
+
+    [HttpPatch("{id:int}/complete")]
     public async Task<ActionResult<WorkOrderResponseDto>> Complete(int id)
     {
-        var result = await _workOrderService.CompleteWorkOrderAsync(id);
-        return Ok(result);
+        return Ok(await workOrderService.CompleteWorkOrderAsync(id));
     }
 }

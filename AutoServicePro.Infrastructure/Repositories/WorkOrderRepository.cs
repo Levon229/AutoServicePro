@@ -5,28 +5,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AutoServicePro.Infrastructure.Repositories;
 
-public sealed class WorkOrderRepository : Repository<WorkOrder>, IWorkOrderRepository
+public sealed class WorkOrderRepository(AppDbContext context)
+    : Repository<WorkOrder>(context), IWorkOrderRepository
 {
-    private readonly AppDbContext _context;
-
-    public WorkOrderRepository(AppDbContext context) : base(context)
-    {
-        _context = context;
-    }
-
-    public Task<WorkOrder?> GetByIdWithVehicleAsync(int id)
-    {
-        return _context.WorkOrders
+    public Task<WorkOrder?> GetByIdWithVehicleAsync(int id) =>
+        Context.WorkOrders
             .Include(order => order.Vehicle)
+            .Include(order => order.UsedParts)
             .SingleOrDefaultAsync(order => order.Id == id);
-    }
 
-    public async Task<IReadOnlyList<WorkOrder>> GetAllWithVehicleAsync()
-    {
-        return await _context.WorkOrders
+    public async Task<IReadOnlyList<WorkOrder>> GetAllWithVehicleAsync() =>
+        await Context.WorkOrders
             .AsNoTracking()
             .Include(order => order.Vehicle)
+            .Include(order => order.UsedParts)
             .OrderByDescending(order => order.CreatedAt)
             .ToListAsync();
-    }
 }
